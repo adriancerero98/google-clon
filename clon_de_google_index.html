@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="es" dir="ltr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Google — Clon</title>
+    <meta name="description" content="Clon de Google con microinteracciones (hover, focus, enter) y redirección a resultados de búsqueda." />
+    <style>
+      :root {
+        --bg: #ffffff;
+        --fg: #202124;
+        --muted: #5f6368;
+        --border: #dadce0;
+        --shadow: 0 1px 6px rgba(32, 33, 36, 0.28);
+        --btn-bg: #f8f9fa;
+        --btn-border: #dadce0;
+      }
+
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #121212;
+          --fg: #e8eaed;
+          --muted: #9aa0a6;
+          --border: #303134;
+          --btn-bg: #303134;
+          --btn-border: #5f6368;
+        }
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html, body {
+        height: 100%;
+      }
+
+      body {
+        margin: 0;
+        font-family: system-ui, -apple-system, Segoe UI, Roboto, Inter, "Helvetica Neue", Arial, "Noto Sans", "Apple Color Emoji", "Segoe UI Emoji";
+        background: var(--bg);
+        color: var(--fg);
+        display: grid;
+        place-items: center;
+      }
+
+      main {
+        width: min(92vw, 640px);
+        display: grid;
+        gap: 28px;
+        justify-items: center;
+      }
+
+      /* Logo estilo Google (texto con colores) */
+      .logo {
+        font-size: clamp(48px, 9vw, 84px);
+        font-weight: 700;
+        letter-spacing: -1px;
+        user-select: none;
+        display: flex;
+        align-items: baseline;
+        line-height: 1;
+      }
+      .logo span { font-family: Product Sans, Google Sans, system-ui, Arial, sans-serif; }
+      .logo .g { color: #4285f4; }
+      .logo .o1 { color: #ea4335; }
+      .logo .o2 { color: #fbbc04; }
+      .logo .g2 { color: #4285f4; }
+      .logo .l { color: #34a853; }
+      .logo .e { color: #ea4335; }
+
+      /* Caja de búsqueda */
+      .search-wrap {
+        position: relative;
+        width: 100%;
+      }
+
+      .search {
+        width: 100%;
+        height: 46px;
+        background: var(--bg);
+        border: 1px solid var(--border);
+        border-radius: 24px;
+        padding: 0 44px 0 44px; /* espacio para íconos */
+        font-size: 16px;
+        color: var(--fg);
+        outline: none;
+        transition: box-shadow 150ms ease, border-color 150ms ease, background 150ms ease;
+      }
+
+      .search:hover {
+        box-shadow: var(--shadow);
+      }
+
+      .search:focus {
+        border-color: #1a73e8;
+        box-shadow: 0 0 0 3px rgba(26, 115, 232, 0.2), var(--shadow);
+      }
+
+      .icon {
+        position: absolute;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 20px;
+        height: 20px;
+        pointer-events: none; /* deja pasar clics */
+        opacity: 0.75;
+      }
+      .icon.search-icon { left: 14px; }
+      .icon.mic-icon { right: 46px; opacity: 0.85; }
+
+      /* Botón limpiar (aparece cuando hay texto) */
+      .clear-btn {
+        position: absolute;
+        right: 14px;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 20px;
+        height: 20px;
+        border: none;
+        background: transparent;
+        color: var(--muted);
+        cursor: pointer;
+        border-radius: 50%;
+        display: none;
+      }
+
+      .clear-btn:focus-visible {
+        outline: 2px solid #1a73e8;
+        outline-offset: 2px;
+      }
+
+      .actions {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        justify-content: center;
+      }
+
+      .btn {
+        background: var(--btn-bg);
+        color: var(--fg);
+        border: 1px solid var(--btn-border);
+        border-radius: 4px;
+        height: 36px;
+        padding: 0 16px;
+        font-size: 14px;
+        cursor: pointer;
+        transition: transform 120ms ease, box-shadow 120ms ease, background 120ms ease;
+      }
+
+      .btn:hover {
+        box-shadow: var(--shadow);
+        transform: translateY(-1px);
+      }
+
+      .btn:active {
+        transform: translateY(0);
+      }
+
+      footer {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        font-size: 12px;
+        color: var(--muted);
+        background: var(--bg);
+        border-top: 1px solid var(--border);
+        display: flex;
+        justify-content: center;
+        gap: 8px;
+        padding: 10px 16px;
+      }
+
+      /* Accesibilidad visual para usuarios de teclado */
+      .visually-hidden {
+        position: absolute !important;
+        height: 1px; width: 1px;
+        overflow: hidden;
+        clip: rect(1px, 1px, 1px, 1px);
+        white-space: nowrap; /* evita que brinque de línea */
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1 class="logo" aria-label="Google">
+        <span class="g">G</span><span class="o1">o</span><span class="o2">o</span><span class="g2">g</span><span class="l">l</span><span class="e">e</span>
+      </h1>
+
+      <form id="search-form" role="search" aria-label="Buscar en Google" class="search-wrap" autocomplete="off">
+        <label class="visually-hidden" for="q">Buscar</label>
+        <svg class="icon search-icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5Zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14Z"/>
+        </svg>
+        <input id="q" name="q" class="search" type="text" placeholder="Buscar en Google" inputmode="search" />
+        <button type="button" id="clear" class="clear-btn" aria-label="Limpiar búsqueda" title="Limpiar">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.3 5.71a1 1 0 0 0-1.41 0L12 10.59 7.11 5.7A1 1 0 1 0 5.7 7.11L10.59 12l-4.9 4.89a1 1 0 1 0 1.41 1.41L12 13.41l4.89 4.9a1 1 0 0 0 1.41-1.41L13.41 12l4.9-4.89a1 1 0 0 0-.01-1.4Z"/></svg>
+        </button>
+        <svg class="icon mic-icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 14a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v5a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 14 0h-2Zm-5 7a7 7 0 0 1-7-7H3a9 9 0 0 0 18 0h-2a7 7 0 0 1-7 7Z"/>
+        </svg>
+      </form>
+
+      <div class="actions" aria-label="Acciones">
+        <button class="btn" type="button" id="btn-search">Buscar con Google</button>
+        <button class="btn" type="button" id="btn-lucky">Voy a tener suerte</button>
+      </div>
+    </main>
+
+    <footer>
+      <span>Clon educativo. No afiliado a Google.</span>
+      <span>•</span>
+      <span>Hecho con HTML, CSS y JavaScript.</span>
+    </footer>
+
+    <script>
+      (function () {
+        const form = document.getElementById('search-form');
+        const input = document.getElementById('q');
+        const btnSearch = document.getElementById('btn-search');
+        const btnLucky = document.getElementById('btn-lucky');
+        const clearBtn = document.getElementById('clear');
+
+        function goSearch() {
+          const query = input.value.trim();
+          if (!query) {
+            input.focus();
+            return;
+          }
+          const url = `https://www.google.com/search?q=${encodeURIComponent(query)}`;
+          window.location.href = url;
+        }
+
+        // Submit con Enter
+        form.addEventListener('submit', function (e) {
+          e.preventDefault();
+          goSearch();
+        });
+
+        // Botones
+        btnSearch.addEventListener('click', goSearch);
+        btnLucky.addEventListener('click', goSearch); // según consigna, también busca
+
+        // Mostrar/ocultar botón de limpiar
+        function toggleClear() {
+          clearBtn.style.display = input.value ? 'block' : 'none';
+        }
+        input.addEventListener('input', toggleClear);
+        toggleClear();
+
+        // Limpiar campo
+        clearBtn.addEventListener('click', function () {
+          input.value = '';
+          toggleClear();
+          input.focus();
+        });
+
+        // Microinteracción adicional: presionar "/" enfoca la búsqueda
+        window.addEventListener('keydown', (e) => {
+          if (e.key === '/' && document.activeElement !== input) {
+            e.preventDefault();
+            input.focus();
+          }
+        });
+      })();
+    </script>
+  </body>
+</html>
